@@ -7,10 +7,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
+
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class UserRegisterInteractorTest {
 
@@ -53,4 +59,22 @@ class UserRegisterInteractorTest {
         verify(userPresenter, times(1)).prepareFailView("User already exists.");
         verify(userDsGateway, never()).save(any());
     }
+    @Test
+    void givenSavedUsers_whenListAll_thenReturnUserListResponseModel() {
+        LocalDateTime now = LocalDateTime.now();
+        List<UserDsRequestModel> mockUsers = Arrays.asList(
+                new UserDsRequestModel("baeldung", "123456", now),
+                new UserDsRequestModel("roberto", "roberto123", now)
+        );
+        when(userDsGateway.findAllUsers()).thenReturn(mockUsers);
+
+        UserListResponseModel result = interactor.listAll();
+
+        assertNotNull(result);
+        assertEquals(2, result.getUsers().size());
+        assertEquals("baeldung", result.getUsers().get(0).getLogin());
+        assertEquals("roberto", result.getUsers().get(1).getLogin());
+        verify(userDsGateway, times(1)).findAllUsers();
+    }
+
 }
