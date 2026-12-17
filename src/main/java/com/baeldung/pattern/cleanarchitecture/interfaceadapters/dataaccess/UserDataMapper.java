@@ -6,7 +6,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "user")
+@Table(name = "db_users") // <-- Cambia "user" por "db_users"
 public class UserDataMapper {
 
     @Id
