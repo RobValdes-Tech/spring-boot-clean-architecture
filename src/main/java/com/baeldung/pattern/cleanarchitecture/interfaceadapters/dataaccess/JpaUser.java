@@ -1,4 +1,6 @@
 package com.baeldung.pattern.cleanarchitecture.interfaceadapters.dataaccess;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import com.baeldung.pattern.cleanarchitecture.usecase.UserDsRequestModel;
 import com.baeldung.pattern.cleanarchitecture.usecase.UserRegisterDsGateway;
@@ -23,5 +25,12 @@ public class JpaUser implements UserRegisterDsGateway {
                 requestModel.getPassword(),
                 requestModel.getCreationTime());
         repository.save(accountDataMapper);
+    }
+
+    @Override
+    public List<UserDsRequestModel> findAllUsers() {
+        return repository.findAll().stream()
+                .map(mapper -> new UserDsRequestModel(mapper.getName(), mapper.getPassword(), mapper.getCreationTime()))
+                .collect(Collectors.toList());
     }
 }

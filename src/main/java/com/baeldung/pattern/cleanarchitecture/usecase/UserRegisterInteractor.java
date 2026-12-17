@@ -1,4 +1,6 @@
 package com.baeldung.pattern.cleanarchitecture.usecase;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import com.baeldung.pattern.cleanarchitecture.entity.User;
 import com.baeldung.pattern.cleanarchitecture.entity.UserFactory;
@@ -33,5 +35,14 @@ public class UserRegisterInteractor implements UserInputBoundary {
         userDsGateway.save(userDsModel);
         UserResponseModel accountResponseModel = new UserResponseModel(user.getName(), now.toString());
         return userPresenter.prepareSuccessView(accountResponseModel);
+    }
+
+@Override
+    public UserListResponseModel listAll() {
+        List<UserDsRequestModel> usersData = userDsGateway.findAllUsers();
+        List<UserResponseModel> responseModels = usersData.stream()
+                .map(user -> new UserResponseModel(user.getName(), user.getCreationTime().toString()))
+                .collect(Collectors.toList());
+        return new UserListResponseModel(responseModels);
     }
 }

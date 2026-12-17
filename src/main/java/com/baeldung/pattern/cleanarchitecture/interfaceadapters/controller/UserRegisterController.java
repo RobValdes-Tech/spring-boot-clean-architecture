@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.baeldung.pattern.cleanarchitecture.usecase.UserListResponseModel;
+import org.springframework.web.bind.annotation.GetMapping;
+
 @RestController
 public class UserRegisterController {
 
@@ -20,4 +23,10 @@ public class UserRegisterController {
     UserResponseModel create(@RequestBody UserRequestModel requestModel) {
         return userInput.create(requestModel);
     }
+
+    @GetMapping("/user")
+    UserListResponseModel list() {
+        return userInput.listAll();
+    }
+
 }
