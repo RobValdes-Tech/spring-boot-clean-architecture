@@ -238,6 +238,45 @@ The Interactor (Use Case)
 
 `UserRegisterInteractor` orchestrates the business flow without knowing about HTTP or databases.
 
+Run with Docker
+
+Option A: Pull and run directly from Docker Hub (Recommended)
+
+bash
+
+```
+# Download official image from Docker Hub
+docker pull robvaldes/clean-architecture-api:latest
+
+# Run container in background
+docker run -d -p 8080:8080 --name api-clean-arch robvaldes/clean-architecture-api:latest
+```
+
+Usa el código con precaución.
+
+Option B: Build locally from source
+
+bash
+
+```
+# Build multi-stage image
+docker build -t clean-architecture-api:latest .
+
+# Run container in background
+docker run -d -p 8080:8080 --name api-clean-arch clean-architecture-api:latest
+```
+
+Usa el código con precaución.
+
+Stop and clean up container
+
+bash
+
+```
+docker rm -f api-clean-arch
+```
+
+
 Reference
 
 - [Baeldung - Clean Architecture with Spring Boot](https://www.baeldung.com/spring-boot-clean-architecture)
