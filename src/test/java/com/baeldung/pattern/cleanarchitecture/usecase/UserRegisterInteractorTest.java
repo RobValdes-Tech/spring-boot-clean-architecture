@@ -1,22 +1,27 @@
 package com.baeldung.pattern.cleanarchitecture.usecase;
 
-import com.baeldung.pattern.cleanarchitecture.entity.CommonUser;
-import com.baeldung.pattern.cleanarchitecture.entity.User;
-import com.baeldung.pattern.cleanarchitecture.entity.UserFactory;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
-
-
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.MockitoAnnotations;
+
+import com.baeldung.pattern.cleanarchitecture.entity.CommonUser;
+import com.baeldung.pattern.cleanarchitecture.entity.User;
+import com.baeldung.pattern.cleanarchitecture.entity.UserFactory;
+
 
 class UserRegisterInteractorTest {
 
@@ -75,6 +80,71 @@ class UserRegisterInteractorTest {
         assertEquals("baeldung", result.getUsers().get(0).getLogin());
         assertEquals("roberto", result.getUsers().get(1).getLogin());
         verify(userDsGateway, times(1)).findAllUsers();
+    }
+    @Test
+    void givenExistingUser_whenGetByName_thenReturnUserResponseModel() {
+        LocalDateTime now = LocalDateTime.now();
+        UserDsRequestModel mockUser = new UserDsRequestModel("roberto", "123456", now);
+        when(userDsGateway.findByName("roberto")).thenReturn(Optional.of(mockUser));
+
+        UserResponseModel result = interactor.getByName("roberto");
+
+        assertNotNull(result);
+        assertEquals("roberto", result.getLogin());
+        verify(userDsGateway, times(1)).findByName("roberto");
+    }
+
+    @Test
+    void givenNonExistingUser_whenGetByName_thenPrepareFailView() {
+        when(userDsGateway.findByName("no_existe")).thenReturn(Optional.empty());
+
+        interactor.getByName("no_existe");
+
+        verify(userPresenter, times(1)).prepareFailView("User not found.");
+    }
+
+    @Test
+    void givenExistingUserAndValidPassword_whenUpdate_thenUpdateAndReturnResponseModel() {
+        LocalDateTime now = LocalDateTime.now();
+        UserDsRequestModel existingUser = new UserDsRequestModel("roberto", "oldPass123", now);
+        UserRequestModel updateRequest = new UserRequestModel("roberto", "newPass123");
+
+        when(userDsGateway.findByName("roberto")).thenReturn(Optional.of(existingUser));
+        when(userFactory.create("roberto", "newPass123")).thenReturn(new CommonUser("roberto", "newPass123"));
+
+        UserResponseModel result = interactor.update("roberto", updateRequest);
+
+        assertNotNull(result);
+        assertEquals("roberto", result.getLogin());
+        verify(userDsGateway, times(1)).update(any(UserDsRequestModel.class));
+    }
+
+    @Test
+    void givenExistingUserAndShortPassword_whenUpdate_thenPrepareFailView() {
+        LocalDateTime now = LocalDateTime.now();
+        UserDsRequestModel existingUser = new UserDsRequestModel("roberto", "oldPass123", now);
+        UserRequestModel updateRequest = new UserRequestModel("roberto", "123");
+
+        when(userDsGateway.findByName("roberto")).thenReturn(Optional.of(existingUser));
+        when(userFactory.create("roberto", "123")).thenReturn(new CommonUser("roberto", "123"));
+
+        interactor.update("roberto", updateRequest);
+
+        verify(userPresenter, times(1)).prepareFailView("User password must have more than 5 characters.");
+        verify(userDsGateway, never()).update(any());
+    }
+
+    @Test
+    void givenExistingUser_whenDeleteByName_thenDeleteAndReturnResponseModel() {
+        LocalDateTime now = LocalDateTime.now();
+        UserDsRequestModel existingUser = new UserDsRequestModel("roberto", "123456", now);
+        when(userDsGateway.findByName("roberto")).thenReturn(Optional.of(existingUser));
+
+        UserResponseModel result = interactor.deleteByName("roberto");
+
+        assertNotNull(result);
+        assertEquals("roberto", result.getLogin());
+        verify(userDsGateway, times(1)).deleteByName("roberto");
     }
 
 }
