@@ -40,5 +40,14 @@ public class JpaUser implements UserRegisterDsGateway {
         return repository.findById(name)
                 .map(mapper -> new UserDsRequestModel(mapper.getName(), mapper.getPassword(), mapper.getCreationTime()));
     }
+    @Override
+    public void update(UserDsRequestModel requestModel) {
+        UserDataMapper accountDataMapper = new UserDataMapper(
+                requestModel.getName(),
+                requestModel.getPassword(),
+                requestModel.getCreationTime()
+        );
+        repository.save(accountDataMapper);
+    }
 
 }

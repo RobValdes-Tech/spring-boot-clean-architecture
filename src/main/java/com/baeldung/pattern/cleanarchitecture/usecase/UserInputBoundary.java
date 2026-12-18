@@ -4,4 +4,5 @@ public interface UserInputBoundary {
     UserResponseModel create(UserRequestModel requestModel);
     UserListResponseModel listAll();
     UserResponseModel getByName(String name);
+    UserResponseModel update(String name, UserRequestModel requestModel);
 }

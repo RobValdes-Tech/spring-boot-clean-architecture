@@ -54,6 +54,27 @@ public class UserRegisterInteractor implements UserInputBoundary {
         UserDsRequestModel user = userOpt.get();
         return new UserResponseModel(user.getName(), user.getCreationTime().toString());
     }
+    @Override
+    public UserResponseModel update(String name, UserRequestModel requestModel) {
+        Optional<UserDsRequestModel> existingUserOpt = userDsGateway.findByName(name);
+        if (existingUserOpt.isEmpty()) {
+            return userPresenter.prepareFailView("User not found.");
+        }
+
+        User user = userFactory.create(name, requestModel.getPassword());
+        if (!user.passwordIsValid()) {
+            return userPresenter.prepareFailView("User password must have more than 5 characters.");
+        }
+
+        UserDsRequestModel updatedDsModel = new UserDsRequestModel(
+                user.getName(),
+                user.getPassword(),
+                existingUserOpt.get().getCreationTime()
+        );
+        userDsGateway.update(updatedDsModel);
+
+        return new UserResponseModel(user.getName(), updatedDsModel.getCreationTime().toString());
+    }
 
 
 }
