@@ -1,11 +1,11 @@
 package com.baeldung.pattern.cleanarchitecture.usecase;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.baeldung.pattern.cleanarchitecture.entity.User;
 import com.baeldung.pattern.cleanarchitecture.entity.UserFactory;
-
-import java.time.LocalDateTime;
 
 public class UserRegisterInteractor implements UserInputBoundary {
 
@@ -45,4 +45,15 @@ public class UserRegisterInteractor implements UserInputBoundary {
                 .collect(Collectors.toList());
         return new UserListResponseModel(responseModels);
     }
+    @Override
+    public UserResponseModel getByName(String name) {
+        Optional<UserDsRequestModel> userOpt = userDsGateway.findByName(name);
+        if (userOpt.isEmpty()) {
+            return userPresenter.prepareFailView("User not found.");
+        }
+        UserDsRequestModel user = userOpt.get();
+        return new UserResponseModel(user.getName(), user.getCreationTime().toString());
+    }
+
+
 }

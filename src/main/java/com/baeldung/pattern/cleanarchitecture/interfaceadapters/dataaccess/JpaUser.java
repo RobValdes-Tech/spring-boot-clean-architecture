@@ -1,5 +1,6 @@
 package com.baeldung.pattern.cleanarchitecture.interfaceadapters.dataaccess;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.baeldung.pattern.cleanarchitecture.usecase.UserDsRequestModel;
@@ -33,4 +34,11 @@ public class JpaUser implements UserRegisterDsGateway {
                 .map(mapper -> new UserDsRequestModel(mapper.getName(), mapper.getPassword(), mapper.getCreationTime()))
                 .collect(Collectors.toList());
     }
+
+        @Override
+    public Optional<UserDsRequestModel> findByName(String name) {
+        return repository.findById(name)
+                .map(mapper -> new UserDsRequestModel(mapper.getName(), mapper.getPassword(), mapper.getCreationTime()));
+    }
+
 }
