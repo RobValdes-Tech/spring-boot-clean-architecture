@@ -1,5 +1,6 @@
 package com.baeldung.pattern.cleanarchitecture.interfaceadapters.controller;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +39,10 @@ public class UserRegisterController {
     @PutMapping("/user/{login}")
     UserResponseModel update(@PathVariable String login, @RequestBody UserRequestModel requestModel) {
         return userInput.update(login, requestModel);
+    }
+    @DeleteMapping("/user/{login}")
+    UserResponseModel delete(@PathVariable String login) {
+        return userInput.deleteByName(login);
     }
 
 }

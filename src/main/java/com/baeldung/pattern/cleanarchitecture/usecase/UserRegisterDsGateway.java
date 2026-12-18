@@ -11,5 +11,6 @@ public interface UserRegisterDsGateway {
     List<UserDsRequestModel> findAllUsers();
     Optional<UserDsRequestModel> findByName(String name);
     void update(UserDsRequestModel requestModel);
+    void deleteByName(String name);
 }
 

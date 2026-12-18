@@ -49,5 +49,9 @@ public class JpaUser implements UserRegisterDsGateway {
         );
         repository.save(accountDataMapper);
     }
+    @Override
+    public void deleteByName(String name) {
+        repository.deleteById(name);
+    }
 
 }

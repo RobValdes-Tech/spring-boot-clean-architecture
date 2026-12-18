@@ -76,5 +76,15 @@ public class UserRegisterInteractor implements UserInputBoundary {
         return new UserResponseModel(user.getName(), updatedDsModel.getCreationTime().toString());
     }
 
+    @Override
+    public UserResponseModel deleteByName(String name) {
+        Optional<UserDsRequestModel> existingUserOpt = userDsGateway.findByName(name);
+        if (existingUserOpt.isEmpty()) {
+            return userPresenter.prepareFailView("User not found.");
+        }
+        userDsGateway.deleteByName(name);
+        UserDsRequestModel deletedUser = existingUserOpt.get();
+        return new UserResponseModel(deletedUser.getName(), deletedUser.getCreationTime().toString());
+    }
 
 }

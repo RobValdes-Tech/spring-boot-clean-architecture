@@ -5,4 +5,6 @@ public interface UserInputBoundary {
     UserListResponseModel listAll();
     UserResponseModel getByName(String name);
     UserResponseModel update(String name, UserRequestModel requestModel);
+     UserResponseModel deleteByName(String name);
+     
 }
